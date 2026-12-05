@@ -1,127 +1,114 @@
 {% extends "base.html" %}
-{% block title %}Harpe — The only agent framework with compile-time sandboxing{% endblock title %}
+{% block title %}Harpe — The agent framework with compile-time sandboxing{% endblock title %}
 {% block body_class %}home{% endblock body_class %}
 
 {% block body %}
 <main id="top">
   <!-- HERO -->
   <section class="hero">
-    <div class="hero-center wrap">
-      <div class="hero-in">
-        <div class="hero-brand reveal">
-          {{ macros_svg::mark(size=84, class_name="hero-mark", gradient_id="harpe-tile-hero") }}
-          <span class="hero-wordmark">harpe</span>
-          <span class="version-badge hero-version">v{{ config.extra.version }}</span>
-        </div>
-        <h1 class="title reveal d1">The only agent framework with <a href="/overview/compile-time-sandboxing/" style="color:inherit;text-decoration:none"><span class="edge">compile&#8209;time sandboxing</span></a></h1>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">Agent framework &middot; built on Jo</p>
+        <h1 class="title reveal d1">The agent framework with <em>compile&#8209;time sandboxing</em>.</h1>
         <p class="hero-sub reveal d2">Every action is executed by a LLM generated program which is type checked against granted capabilities before it runs.</p>
         <div class="hero-actions reveal d3">
           <a class="btn btn-primary" href="/overview/why-harpe/">Why Harpe
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="btn btn-ghost" href="{{ config.extra.github }}">View on GitHub <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="/tutorial/build-your-first-agent/">Build your first agent</a>
         </div>
-      </div>
-    </div>
-
-    <a class="scroll-cue reveal d2" href="#demo" aria-label="Scroll down to see it compile">
-      <span>See it compile</span>
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg>
-    </a>
-  </section>
-
-    <!-- DEMO -->
-  <section class="band demo" id="demo">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">See it compile</p>
-        <h2 class="sec-title">Authorities enforced by the type checker.</h2>
-        <p class="sec-sub">Grant capabilities, the model writes a Jo program to execute actions, and the compiler enforces them — no exceptions.</p>
+        <p class="hero-meta reveal d3">
+          <span>v{{ config.extra.version }}</span><span aria-hidden="true">&middot;</span>
+          <a href="{{ config.extra.github }}">View on GitHub&nbsp;↗</a>
+        </p>
       </div>
 
-      <div class="card" id="turn" data-grant="on" role="group" aria-label="A turn, compiled live">
-        <div class="card-bar">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <div class="card-tabs">
-            <button class="tab-btn active" data-tab="flight" type="button">flight-agent</button>
-            <button class="tab-btn" data-tab="fs" type="button">backup-agent</button>
+      <div class="hero-demo reveal d2" id="demo">
+        <div class="card" id="turn" data-grant="on" role="group" aria-label="A turn, compiled live">
+          <div class="card-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <div class="card-tabs">
+              <button class="tab-btn active" data-tab="flight" type="button">flight-agent</button>
+              <button class="tab-btn" data-tab="fs" type="button">backup-agent</button>
+            </div>
+            <span class="card-turn">jo build</span>
           </div>
-          <span class="card-turn">jo build</span>
-        </div>
 
-        <div class="scenario" data-scenario="flight">
-        <div class="chat">
-          <div class="msg you"><span class="who">you</span><span class="bubble">Book me a flight from SFO to JFK around 9am.</span></div>
-          <div class="msg bot"><span class="who">bot</span><span class="bubble">Writing a program to do that…</span></div>
-        </div>
-
-        <div class="code" aria-label="the Jo program the model wrote this turn">
-<pre><span class="ln"><span class="cmt">// written by the model — compiled before it runs</span></span><span class="ln"><span class="kw">def</span> <span class="fn">runTask</span>()<span class="pn">:</span> <span class="ty">Unit</span> <span class="kw">receives</span> stdout, booking, <span class="flag cap">payment</span> <span class="pn">=</span></span><span class="ln">  <span class="kw">val</span> reservation <span class="pn">=</span> booking.<span class="fn">reserve</span>(<span class="str">"SFO"</span>, <span class="str">"JFK"</span>, <span class="str">"09:00"</span>)</span><span class="ln">  <span class="flag cap">payment</span>.<span class="fn">checkout</span>(reservation)     <span class="cmt">// needs the payment capability</span></span><span class="ln">  <span class="fn">println</span>(<span class="str">"Booked "</span> + reservation.id)</span></pre>
-        </div>
-
-        <div class="verdict">
-          <div class="diag err">
-            <span class="file">flight-agent/turn/Task.jo:2:41</span><br>
-            <span class="emsg">error: capability <b>payment</b> is not granted to this agent</span><br>
-            <span class="caret">&nbsp;&nbsp;receives stdout, booking, payment<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;^^^^^^^</span><br>
-            <span class="stamp bad">✗ won't compile</span> <span class="run">— the charge never happens.</span>
-          </div>
-          <div class="diag ok">
-            <span class="okmsg">✓ type-checked against 3 granted capabilities</span><br>
-            <span class="stamp ok">✓ compiled</span> <span class="run">— runs this turn. “Booked UA482.”</span>
-          </div>
-        </div>
-
-        <div class="grant">
-          <div class="caps" aria-hidden="true">
-            <span class="chip on locked">stdout</span>
-            <span class="chip on">booking</span>
-            <span class="chip" id="paychip">payment</span>
-          </div>
-          <button class="toggle" id="grantBtn" type="button" aria-pressed="true">
-            Grant <b>payment</b>
-            <span class="switch" aria-hidden="false"></span>
-          </button>
-        </div>
-        </div><!-- /scenario flight -->
-
-        <div class="scenario" data-scenario="fs" hidden>
-
+          <div class="scenario" data-scenario="flight">
           <div class="chat">
-            <div class="msg you"><span class="who">you</span><span class="bubble">Back up my project notes to the reports folder.</span></div>
-            <div class="msg bot"><span class="who">bot</span><span class="bubble">Writing a program to save the backup…</span></div>
+            <div class="msg you"><span class="who">you</span><span class="bubble">Book me a flight from SFO to JFK around 9am.</span></div>
+            <div class="msg bot"><span class="who">bot</span><span class="bubble">Writing a program to do that…</span></div>
           </div>
 
           <div class="code" aria-label="the Jo program the model wrote this turn">
-<pre><span class="ln"><span class="cmt">// written by the model — compiled before it runs</span></span><span class="ln"><span class="kw">def</span> <span class="fn">runTask</span>()<span class="pn">:</span> <span class="ty">Unit</span> <span class="kw">receives</span> stdout, <span class="flag cap">fileWrite</span> <span class="pn">=</span></span><span class="ln">  fileWrite.<span class="fn">write</span>(<span class="str">"reports/notes"</span>, notes)</span><span class="ln">  <span class="fn">println</span>(<span class="str">"Backup saved."</span>)</span></pre>
+<pre><span class="ln"><span class="cmt">// written by the model — compiled before it runs</span></span><span class="ln"><span class="kw">def</span> <span class="fn">runTask</span>()<span class="pn">:</span> <span class="ty">Unit</span> <span class="kw">receives</span> stdout, booking, <span class="flag cap">payment</span> <span class="pn">=</span></span><span class="ln">  <span class="kw">val</span> reservation <span class="pn">=</span> booking.<span class="fn">reserve</span>(<span class="str">"SFO"</span>, <span class="str">"JFK"</span>, <span class="str">"09:00"</span>)</span><span class="ln">  <span class="flag cap">payment</span>.<span class="fn">checkout</span>(reservation)     <span class="cmt">// needs the payment capability</span></span><span class="ln">  <span class="fn">println</span>(<span class="str">"Booked "</span> + reservation.id)</span></pre>
           </div>
 
           <div class="verdict">
             <div class="diag err">
-              <span class="file">backup-agent/turn/Task.jo:2:29</span><br>
-              <span class="emsg">error: capability <b>fileWrite</b> is not granted to this agent</span><br>
-              <span class="caret">&nbsp;&nbsp;receives stdout, fileWrite<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;^^^^^^^^^</span><br>
-              <span class="stamp bad">&#x2717; won't compile</span> <span class="run">— the file is never written.</span>
+              <span class="file">flight-agent/turn/Task.jo:2:41</span><br>
+              <span class="emsg">error: capability <b>payment</b> is not granted to this agent</span><br>
+              <span class="caret">&nbsp;&nbsp;receives stdout, booking, payment<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;^^^^^^^</span><br>
+              <span class="stamp bad">✗ won't compile</span> <span class="run">— the charge never happens.</span>
             </div>
             <div class="diag ok">
-              <span class="okmsg">✓ type-checked against 2 granted capabilities</span><br>
-              <span class="stamp ok">✓ compiled</span> <span class="run">— runs this turn. "Backup saved."</span>
+              <span class="okmsg">✓ type-checked against 3 granted capabilities</span><br>
+              <span class="stamp ok">✓ compiled</span> <span class="run">— runs this turn. “Booked UA482.”</span>
             </div>
           </div>
 
           <div class="grant">
             <div class="caps" aria-hidden="true">
               <span class="chip on locked">stdout</span>
-              <span class="chip" id="fschip">fileWrite</span>
+              <span class="chip on">booking</span>
+              <span class="chip" id="paychip">payment</span>
             </div>
-            <button class="toggle" id="grantBtn2" type="button" aria-pressed="true">
-              Grant <b>fileWrite</b>
+            <button class="toggle" id="grantBtn" type="button" aria-pressed="true">
+              Grant <b>payment</b>
               <span class="switch" aria-hidden="false"></span>
             </button>
           </div>
+          </div><!-- /scenario flight -->
 
-        </div><!-- /scenario fs -->
+          <div class="scenario" data-scenario="fs" hidden>
 
+            <div class="chat">
+              <div class="msg you"><span class="who">you</span><span class="bubble">Back up my project notes to the reports folder.</span></div>
+              <div class="msg bot"><span class="who">bot</span><span class="bubble">Writing a program to save the backup…</span></div>
+            </div>
+
+            <div class="code" aria-label="the Jo program the model wrote this turn">
+<pre><span class="ln"><span class="cmt">// written by the model — compiled before it runs</span></span><span class="ln"><span class="kw">def</span> <span class="fn">runTask</span>()<span class="pn">:</span> <span class="ty">Unit</span> <span class="kw">receives</span> stdout, <span class="flag cap">fileWrite</span> <span class="pn">=</span></span><span class="ln">  fileWrite.<span class="fn">write</span>(<span class="str">"reports/notes"</span>, notes)</span><span class="ln">  <span class="fn">println</span>(<span class="str">"Backup saved."</span>)</span></pre>
+            </div>
+
+            <div class="verdict">
+              <div class="diag err">
+                <span class="file">backup-agent/turn/Task.jo:2:29</span><br>
+                <span class="emsg">error: capability <b>fileWrite</b> is not granted to this agent</span><br>
+                <span class="caret">&nbsp;&nbsp;receives stdout, fileWrite<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;^^^^^^^^^</span><br>
+                <span class="stamp bad">&#x2717; won't compile</span> <span class="run">— the file is never written.</span>
+              </div>
+              <div class="diag ok">
+                <span class="okmsg">✓ type-checked against 2 granted capabilities</span><br>
+                <span class="stamp ok">✓ compiled</span> <span class="run">— runs this turn. "Backup saved."</span>
+              </div>
+            </div>
+
+            <div class="grant">
+              <div class="caps" aria-hidden="true">
+                <span class="chip on locked">stdout</span>
+                <span class="chip" id="fschip">fileWrite</span>
+              </div>
+              <button class="toggle" id="grantBtn2" type="button" aria-pressed="true">
+                Grant <b>fileWrite</b>
+                <span class="switch" aria-hidden="false"></span>
+              </button>
+            </div>
+
+          </div><!-- /scenario fs -->
+
+        </div>
+        <p class="hero-demo-note">Toggle the grant: the same program compiles, or it doesn't.</p>
       </div>
     </div>
   </section>
@@ -131,6 +118,8 @@
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">What you get</p>
+        <h2 class="sec-title">Built for sensitive data and critical infrastructure.</h2>
+        <p class="sec-sub">Authority is granted, typed and checked before anything runs, so an agent can only do what you let it.</p>
       </div>
       <div class="features">
         <div class="feat">
@@ -208,14 +197,26 @@
   {% set tutorial = "/tutorial/build-your-first-agent/" %}
   <section class="close-cta">
     <div class="wrap">
-      <p class="eyebrow" style="text-align:center">Five minutes to a running agent</p>
-      <h2>Grant it a capability. Watch it compile.</h2>
-      <p>Scaffold a chat agent, grant it a capability, and see the compiler enforce the boundary.</p>
-      <div class="cta-row" style="justify-content:center">
-        <a class="btn btn-primary" href="{{ tutorial | safe }}">Start the tutorial
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a class="btn btn-ghost" href="{{ config.extra.github }}">Browse the source</a>
+      <div class="close-in">
+        <div>
+          <p class="eyebrow">Five minutes to a running agent</p>
+          <h2>Grant it a capability. Watch it compile.</h2>
+          <p>Scaffold a chat agent, grant it a capability, and see the compiler enforce the boundary.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="{{ tutorial | safe }}">Start the tutorial
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="{{ config.extra.github }}">Browse the source</a>
+          </div>
+        </div>
+        <div class="install" aria-label="Getting started commands">
+          <span class="lbl">Terminal</span>
+          <span class="ln">curl -sSf https://jo-lang.org/install.sh | sh</span>
+          <span class="ln">jo new my-agent --template typescope/harpe:hello</span>
+          <span class="ln">cd my-agent</span>
+          <span class="ln c"># add a model API key to .env, then</span>
+          <span class="ln">jo exec start</span>
+        </div>
       </div>
     </div>
   </section>
