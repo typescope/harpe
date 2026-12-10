@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.15.1 — 2026-12-10
+
+Requires Jo 0.14.0 or later. `harpe-caps` has no API changes and moves to
+0.15.1 with `harpe`. This release removes the `RunCodeTool` `maxConcurrent`
+constructor argument as described below.
+
 **`RunCodeTool` no longer bounds concurrent runs.** Its per-instance semaphore
 and the `maxConcurrent` constructor argument are removed: concurrent runs were
 already isolated, and a fixed per-process cap neither matched the host's
