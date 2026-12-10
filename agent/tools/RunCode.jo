@@ -20,8 +20,9 @@
   !
   ! Because the libraries are read-only and every run writes its own source,
   ! output, and sast dir, concurrent runs never touch shared state — no warming,
-  ! no per-run package copy, no dependency re-resolution. A semaphore still
-  ! bounds how many compiler/interpreter processes run at once.
+  ! no per-run package copy, no dependency re-resolution. Bounding how many
+  ! compiler/interpreter processes run at once is the deployment's concern
+  ! (the turn's `ToolCallExecutor`, `sandbox/run.sh`, or the host).
 //]
 
 namespace harpe.tools
@@ -176,11 +177,11 @@ private def replayAudit(path: String): Unit receives logger =
   ! interaction UI. This prevents a broken interaction handler from leaving the
   ! sandbox process waiting forever.
   !
-  ! `maxConcurrent` bounds how many builds+runs proceed at once (each spawns a
-  ! compiler + interpreter process). Further calls wait for a slot. Concurrent
-  ! calls are isolated by construction — each compiles its own source against
-  ! the shared, read-only dependency libraries — so they never corrupt each
-  ! other.
+  ! Concurrent calls are isolated by construction — each compiles its own
+  ! source against the shared, read-only dependency libraries — so they never
+  ! corrupt each other. The tool does not bound them itself: each call spawns a
+  ! compiler and an interpreter process, and how many may run at once is the
+  ! deployment's policy, not this tool's.
   !
   ! Each run emits one `harpe.tools.runCode.*` `Entry` — the code, the timings
   ! it got through, and whatever the outcome carries — to the `logger` channel, read
@@ -205,12 +206,8 @@ class RunCodeTool(
     approvalDeadline: Int,
     buildTimeout: Int = 120,
     runTimeout: Int = 30,
-    maxConcurrent: Int = 4,
     maxResultChars: Int = 4000)
   view Tool
-
-  //[ Bounds how many builds+runs proceed at once — further calls wait here. //]
-  private val gate: py.Dynamic = threading.Semaphore(maxConcurrent)
 
   //[ The optional `run.sh` wrapper, at the sandbox project root
     !
@@ -237,8 +234,8 @@ class RunCodeTool(
 
   //[ One bounded, isolated run of `code`
     !
-    ! Acquire a build slot, compile+run in a fresh temp directory, then delete
-    ! it and release the slot — always, even on failure. If the guest has not
+    ! Compile+run in a fresh temp directory, then delete it — always, even on
+    ! failure. If the guest has not
     ! been built, return a clear message instead (no build here).
     !
     ! `guestEnv` is the driver's per-run configuration for the guest process,
@@ -264,15 +261,9 @@ class RunCodeTool(
         attachments = []
 
     case Ok(donePath: String) =>
-      // The directory is made before the slot is taken: `mkdtemp` can fail, and
-      // failing while holding a permit would retire it from the semaphore for
-      // the life of the process.
       val runDir = tempfileMod.mkdtemp(prefix = "run-").asString
-
-      gate.acquire()
       val outcome = py.try(buildAndRun(code, donePath, runDir, guestEnv, interact))
       val _ = py.try(shutilMod.rmtree(runDir, ignore_errors = true))
-      gate.release()
 
       // Bound only the text the model sees. `buildAndRun` has already logged the
       // full output/error to the run log, so nothing is lost from the record.

@@ -67,8 +67,8 @@ private def runChat(): Unit receives stdout, appHome =
 
   val journal = new Journal(sessionLog)
   openViewer(viewLog, viewerPort, sessionPath)
-  // `runCode` owns a build semaphore, so it is an object built once here. The
-  // rest own nothing and are reached through their sections.
+  // `runCode` checks its sandbox's `run.sh` once, so it is an object built once
+  // here. The rest own nothing and are reached through their sections.
   val runCode = RunCodeTool(os.path.join(appHome, "sandbox"), "guest", approvalDeadline = 610)
   val bash    = new RunBashTool
   val skillsDir = os.path.join(appHome, "skills")
