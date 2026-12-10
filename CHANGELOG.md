@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**`RunCodeTool` no longer bounds concurrent runs.** Its per-instance semaphore
+and the `maxConcurrent` constructor argument are removed: concurrent runs were
+already isolated, and a fixed per-process cap neither matched the host's
+capacity nor protected a multi-user deployment. Bound concurrency where the
+deployment decides it — `ToolCallExecutor.parallel(maxConcurrent)` per turn,
+`sandbox/run.sh`, or the host. Drivers that passed `maxConcurrent` must drop it.
+
 ## 0.15.0 — 2026-11-16
 
 Requires Jo 0.14.0 or later. `harpe-caps` has no API changes and moves to

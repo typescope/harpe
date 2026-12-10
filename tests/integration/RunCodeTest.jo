@@ -325,7 +325,7 @@ private def parallelCases(): Unit receives thisSuite =
       val out = exec(fastTool(), guestFs("  println fs.exists(\"out.py\")\n")).result
       check("guest read its run dir", out.contains("true"))
 
-    // 4 parallel programs, 2 building at a time, each getting back its own
+    // 4 parallel programs, all building at once, each getting back its own
     // output — no shared Task.jo or .build clobbering.
     test: "isolates concurrent runs from each other", () =>
       val concurrent = RunCodeTool:
@@ -334,7 +334,6 @@ private def parallelCases(): Unit receives thisSuite =
         approvalDeadline = 5
         buildTimeout = 120
         runTimeout = 5
-        maxConcurrent = 2
       check("no clobbering", runConcurrently(concurrent, 4))
 
   suite: "approval over the per-run broker", () =>
