@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.16.0 — 2026-12-21
+
+Requires Jo 0.15.0. Jo 0.15 uses SAST format 3.0, so packages built with Jo
+0.14 do not load there, and Harpe 0.15.x stays the release for Jo 0.14.
+`harpe-caps` has no API changes and moves to 0.16.0 with `harpe`.
+
+**Projects move to Jo 0.15.** Set `jo = "0.15"` in every `jo.toml`, including
+sandbox manifests, and depend on `harpe` and `harpe-caps` `"0.16"`. Tests use
+`jtest-python` `"0.3"`. Run `jo lock` afterwards.
+
+**Union methods live in companion sections.** Jo 0.15 removes method bodies in
+`union` definitions. `Tool.ParamType.schema` and `Anthropic.Cache.toDict` keep
+their names and behavior, now defined in each union's companion section.
+Projects that define methods in their own unions must move them the same way,
+as in `section Cache` with `def (cache: Cache) toDict`.
+
 ## 0.15.1 — 2026-12-10
 
 Requires Jo 0.14.0 or later. `harpe-caps` has no API changes and moves to

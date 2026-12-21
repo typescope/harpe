@@ -34,11 +34,14 @@ section Anthropic
     ! stays uncached.
   //]
   union Cache = NoCache | FiveMinutes | OneHour
-    def toDict: py.Dict =
-      match this
+
+  section Cache
+    def (cache: Cache) toDict: py.Dict =
+      match cache
       case OneHour => py.dict("type" ~ "ephemeral", "ttl" ~ "1h")
       case FiveMinutes => py.dict("type" ~ "ephemeral")
       case NoCache => abort "NoCache"
+  end
 end
 
 //[ One tool's Anthropic spec, derived from the Jo `Tool` model. //]

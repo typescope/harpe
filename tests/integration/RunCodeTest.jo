@@ -190,19 +190,19 @@ private def withBuildRecords(module: String, body: String => Unit): Unit =
   val dir = tempfile.mkdtemp()
   File.write:
     os.path.join(dir, "jo.toml")
-    "# jo = '0.13'\n\tjo\t=\t'0.14' # compatibility line\r\n[module.\{module}]\nkind = 'app'\n"
+    "# jo = '0.14'\n\tjo\t=\t'0.15' # compatibility line\r\n[module.\{module}]\nkind = 'app'\n"
 
-  val other = os.path.join(dir, ".build/other/jo-0.14/target")
+  val other = os.path.join(dir, ".build/other/jo-0.15/target")
   File.ensureDir(other)
   File.write(os.path.join(other, "other.py.done"), "unusable record")
-  val old = os.path.join(dir, ".build/\{module}/jo-0.13/target")
+  val old = os.path.join(dir, ".build/\{module}/jo-0.14/target")
   File.ensureDir(old)
   File.write(os.path.join(old, "\{module}.py.done"), "unusable record")
 
-  val target = os.path.join(dir, ".build/\{module}/jo-0.14/target")
+  val target = os.path.join(dir, ".build/\{module}/jo-0.15/target")
   File.ensureDir(target)
   py.module("shutil").copy2:
-    os.path.join(fixtureSandboxDir(), ".build/guest/jo-0.14/target/guest.py.done")
+    os.path.join(fixtureSandboxDir(), ".build/guest/jo-0.15/target/guest.py.done")
     os.path.join(target, "\{module}.py.done")
 
   val attempted = py.try(body(dir))
@@ -267,17 +267,17 @@ private def parallelCases(): Unit receives thisSuite =
 
     test: "uses the declared compatibility line rather than the active compiler", () =>
       withBuildRecords: "guest", dir =>
-        File.write(os.path.join(dir, "jo.toml"), "jo = \"0.13\"\n")
+        File.write(os.path.join(dir, "jo.toml"), "jo = \"0.14\"\n")
         py.module("shutil").copy2:
+          os.path.join(dir, ".build/guest/jo-0.15/target/guest.py.done")
           os.path.join(dir, ".build/guest/jo-0.14/target/guest.py.done")
-          os.path.join(dir, ".build/guest/jo-0.13/target/guest.py.done")
-        File.write(os.path.join(dir, ".build/guest/jo-0.14/target/guest.py.done"), "unusable record")
+        File.write(os.path.join(dir, ".build/guest/jo-0.15/target/guest.py.done"), "unusable record")
         val tool = RunCodeTool(dir, "guest", approvalDeadline = 5)
         checkEquals("output", exec(tool, guest("  println 44\n")).result, "44")
 
     test: "does not fall back to another module or compiler version", () =>
       withBuildRecords: "guest", dir =>
-        os.unlink(os.path.join(dir, ".build/guest/jo-0.14/target/guest.py.done"))
+        os.unlink(os.path.join(dir, ".build/guest/jo-0.15/target/guest.py.done"))
         val tool = RunCodeTool(dir, "guest", approvalDeadline = 5)
         checkEquals("summary", exec(tool, guest("  println 42\n")).summary, "sandbox not built")
 
@@ -290,20 +290,20 @@ private def parallelCases(): Unit receives thisSuite =
 
     test: "requires a Jo compatibility line", () =>
       withBuildRecords: "guest", dir =>
-        File.write(os.path.join(dir, "jo.toml"), "jo = '0.14.11'\n")
+        File.write(os.path.join(dir, "jo.toml"), "jo = '0.15.11'\n")
         val outcome = exec(RunCodeTool(dir, "guest", approvalDeadline = 5), guest("  println 42\n"))
         checkEquals("summary", outcome.summary, "invalid sandbox configuration")
         check("diagnostic", outcome.result.contains("MAJOR.MINOR"))
 
     test: "does not use commented or table-scoped jo declarations", () =>
       withBuildRecords: "guest", dir =>
-        File.write(os.path.join(dir, "jo.toml"), "# jo = '0.14'\n[module.guest]\njo = '0.14'\n")
+        File.write(os.path.join(dir, "jo.toml"), "# jo = '0.15'\n[module.guest]\njo = '0.15'\n")
         val outcome = exec(RunCodeTool(dir, "guest", approvalDeadline = 5), guest("  println 42\n"))
         checkEquals("summary", outcome.summary, "invalid sandbox configuration")
 
     test: "requires matching quotes around the compatibility line", () =>
       withBuildRecords: "guest", dir =>
-        File.write(os.path.join(dir, "jo.toml"), "jo = \"0.14'\n")
+        File.write(os.path.join(dir, "jo.toml"), "jo = \"0.15'\n")
         val outcome = exec(RunCodeTool(dir, "guest", approvalDeadline = 5), guest("  println 42\n"))
         checkEquals("summary", outcome.summary, "invalid sandbox configuration")
 

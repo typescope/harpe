@@ -110,6 +110,8 @@ section Tool
     ! authors never hand-write JSON schema.
   //]
   union ParamType = StrParam | IntParam | BoolParam | FloatParam | StrListParam
+
+  section ParamType
     //[ This type as a JSON-schema fragment.
       !
       ! A fragment rather than a type string because `StrListParam` is different.
@@ -117,13 +119,14 @@ section Tool
       ! Any change of this method should make sure that the schema is portable
       ! among different model providers.
     //]
-    def schema: py.Dict =
-      match this
+    def (paramType: ParamType) schema: py.Dict =
+      match paramType
       case StrParam     => py.dict("type" ~ "string")
       case IntParam     => py.dict("type" ~ "integer")
       case BoolParam    => py.dict("type" ~ "boolean")
       case FloatParam   => py.dict("type" ~ "number")
       case StrListParam => py.dict("type" ~ "array", "items" ~ py.dict("type" ~ "string"))
+  end
 
   //[ Tool parameter
     !
