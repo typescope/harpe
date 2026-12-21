@@ -15,14 +15,16 @@ class Route(
 
 //[ A path segment in a compiled route: a literal string, a named parameter capture, or a wildcard. //]
 private union Seg = Lit(s: String) | Param(name: String) | Wildcard
-  private[server] def compareTo(that: Seg): Int =
+
+section Seg
+  private[server] def (seg: Seg) compareTo(that: Seg): Int =
     def strRepr(seg: Seg): String =
       match seg
       case Lit(s) => s
       case Param(n) => ":" + n
       case Wildcard => "*"
     end
-    strRepr(this).compareTo: strRepr(that)
+    strRepr(seg).compareTo: strRepr(that)
 end
 
 private type RoutingResult = Route ~ Map[String, String]
